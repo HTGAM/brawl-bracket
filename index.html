@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>브롤 대회 대진표</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15131c);--ink:light-dark(#16131f,#f6f4fb);--dim:light-dark(#5c5769,#b4aec4);--line:light-dark(#d9d5e0,#3a3548);--soft:light-dark(#f3f1f6,#211d2c);--yel:#ffc91f;--blue:#1763d6;--red:#d42536}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{background:var(--yel);color:#16131f;padding:28px 0 24px}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px;margin:0 0 16px}h3{font-size:21px}
+header p{margin:8px 0 16px;font-weight:500}
+section{padding:36px 0 0}main{padding-bottom:56px}section:not(:has(*)){display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input,textarea{font:inherit;color:inherit}
+.b{min-height:44px;padding:8px 18px;border:2px solid #16131f;border-radius:8px;background:none;font-weight:700;cursor:pointer}
+.b.p{background:#16131f;color:#fff}
+dialog .b{border-color:var(--ink)}dialog .b.p{background:var(--ink);color:var(--bg)}
+button:disabled{cursor:default}.b:disabled{opacity:.4}
+:focus-visible{outline:3px solid #7a3ff2;outline-offset:2px}
+.rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}.rh span{color:var(--dim);font-size:14px}
+.sw>div{margin-bottom:28px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
+.m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:10px;overflow:hidden;background:var(--soft)}
+.t{min-height:58px;border:0;padding:8px 12px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:start;line-height:1.25}
+.t b{font:400 24px "Black Han Sans",sans-serif}
+.t.x{background:var(--blue)}.t.y{background:var(--red);flex-direction:row-reverse;text-align:end}
+.t.l{background:var(--soft);color:var(--dim);font-weight:400}
+.t:disabled{color:#fff}.t.l:disabled{color:var(--dim)}
+.t.e,.t.e:disabled{background:var(--soft);color:var(--dim);font-weight:400}
+.f{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);padding:0 12px;min-height:30px}
+.f button{border:0;background:none;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.br{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.br .ms{grid-template-columns:minmax(0,1fr)}
+.br>div{display:flex;flex-direction:column}.br .ms{flex:1;align-content:space-around}
+@media(max-width:820px){.br{grid-template-columns:minmax(0,1fr)}}
+.champ{background:var(--yel);color:#16131f;padding:22px;border-radius:10px;margin-bottom:20px;font:400 clamp(26px,5vw,40px)/1.15 "Black Han Sans",sans-serif}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--dim)}td:first-child{font-weight:700}
+.go{color:light-dark(#1256bd,#86b4ff);font-weight:700}.out{color:var(--dim)}
+.note{color:var(--dim);font-size:14px;max-width:70ch}
+#msg{background:#16131f;color:#fff;position:fixed;inset:auto 16px 16px;max-width:520px;margin:auto;padding:12px 16px;border-radius:8px;z-index:5}#msg:empty{display:none}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#000a}
+dialog label{display:block;font-weight:700;margin-top:14px}
+textarea,select,input{width:100%;font-size:16px;padding:10px;border:1px solid var(--dim);border-radius:8px;background:var(--bg);min-height:44px}
+textarea{height:300px;line-height:1.5}dialog .bar{margin-top:18px}
+#dd,#od{padding:0;max-width:none}#dd{width:min(900px,calc(100vw - 24px))}#od{width:min(620px,calc(100vw - 24px))}#dd,#od{max-height:calc(100dvh - 24px)}
+.stage{background:var(--yel);color:#16131f;padding:22px;text-align:center;position:sticky;top:0;z-index:1}
+.stage p{margin:6px 0 0;font-weight:500}
+.big{font:400 clamp(28px,6vw,52px)/1.1 "Black Han Sans",sans-serif;min-height:2.3em;display:grid;place-items:center}
+.big.hit{animation:hit .3s}@keyframes hit{0%{transform:scale(1.25)}100%{transform:none}}
+dialog .stage .bar{justify-content:center;margin-top:12px}dialog .stage .b{border-color:#16131f}dialog .stage .b.p{background:#16131f;color:#fff}
+#dl{padding:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+@media(prefers-reduced-motion:reduce){.big.hit{animation:none}}
+#dm{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#ml{display:grid;gap:14px;margin-top:14px}.mr{border:0;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.mr legend{font-size:14px;color:var(--dim);padding:0 0 4px}.mr select{text-overflow:ellipsis}
+#mi{margin:14px 0 0}#mw{margin:6px 0 0;font-weight:700}
+#dm .bar{position:sticky;bottom:-22px;background:var(--bg);padding:12px 0 22px;margin-bottom:-22px}
+nav{background:#16131f;color:#fff}nav .in{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:12px 14px;min-height:48px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--yel);color:var(--yel)}nav a.no{opacity:.6}nav a:focus-visible{outline-offset:-4px;outline-color:#fff}
+#one .rh{margin-bottom:16px}#one h3{font-size:34px}#one .rh span{font-size:16px}#one .m{font-size:18px}#one .t{min-height:84px;padding:12px 16px}#one .t b{font-size:32px}#one h3+span+*{margin:0}
+#one .ms+.rh{margin-top:32px}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:8px 0 0;text-align:center}
+.pod div{border-radius:10px 10px 0 0;padding:18px 8px;background:var(--soft);min-height:150px}.pod .g{background:var(--yel);color:#16131f;min-height:230px}.pod .s{min-height:180px}
+.pod b{display:block;font:400 clamp(30px,6vw,56px)/1 "Black Han Sans",sans-serif;margin-bottom:10px}.pod span{font-weight:700;font-size:clamp(15px,2.6vw,24px);line-height:1.25;display:block}
+.sub{margin:36px 0 12px}#one .sub{font-size:26px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin:0 0 20px;text-align:center}
+.flow span{font-size:14px;color:var(--dim)}.flow div{display:grid;place-content:center;min-height:68px;border-radius:8px;background:var(--soft);padding:14px 4px;font-weight:700;line-height:1.3}
+.flow .w{background:var(--blue);color:#fff}.flow .o{background:var(--red);color:#fff}
+.rl{padding-left:22px;margin:0;max-width:70ch}.rl li{margin-bottom:8px}
+.ban{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.ban div{background:var(--red);color:#fff;border-radius:10px;padding:20px 16px;font:400 clamp(24px,4vw,34px)/1.15 "Black Han Sans",sans-serif}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.maps div{background:var(--soft);border-radius:10px;padding:16px}.maps h4{margin:0 0 8px;font:400 21px/1.1 "Black Han Sans",sans-serif}.maps ul{margin:0;padding-left:20px}.maps li{margin-bottom:4px}
+.lead{margin:0 0 14px;max-width:70ch}
+.sm{list-style:none;padding:0;margin:0 0 20px!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.sm li{background:var(--yel);color:#16131f;border-radius:8px;padding:12px 14px}.sm span{display:block;font-size:14px;font-weight:500}.sm b{font:400 22px/1.2 "Black Han Sans",sans-serif}
+.rm td{vertical-align:top}.rm ol{margin:0;padding-left:20px}.rm i{font-style:normal;color:var(--dim);font-size:14px}
+#ol{padding:18px;display:grid;gap:10px}#ol label{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px}
+.mo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 20px!important}.mo .b{border-color:currentColor}.sm+.mo{margin-top:-8px!important}
+.wait{background:var(--soft);border-radius:8px;padding:10px 14px;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="in"><h1>브롤 대회 대진표</h1><p id="st">대진을 불러오는 중입니다</p>
+<div class="bar" id="ctl" hidden><button class="b p" id="next"></button><button class="b" id="roll">리롤</button><button class="b" id="man"></button><button class="b" id="set">대회 설정</button><button class="b" id="undo" disabled>되돌리기</button><button class="b" id="redraw">처음부터 다시</button></div></div></header>
+<nav aria-label="라운드"><div class="in" id="nv"></div></nav>
+<main class="in">
+<section id="top"><div id="champ"></div><div id="one"></div></section>
+<section id="v1"><h2>스위스: 2승 진출, 2패 탈락</h2><div class="sw" id="sw"></div></section>
+<section id="v2"><h2>본선</h2><div class="br" id="br"></div></section>
+<section id="v3"><h2>스위스 순위</h2><table><thead><tr><th>팀</th><th>전적</th><th>상대 승수</th><th>상태</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="note">순위는 전적, 상대팀 승수 합, 추첨 순으로 정합니다. 2승 1패 팀 중 하위 2팀이 순위결정전을 치릅니다. 17팀이면 1라운드와 2라운드에 한 팀씩 부전승이 있고, 같은 팀이 두 번 받지 않습니다. 대진을 직접 입력하면 입력한 대로 진행합니다. 자동으로 만들 때 8강은 상위 4팀과 하위 4팀을 붙이고, 스위스에서 만난 팀끼리는 가능한 한 피합니다.</p></section>
+</main>
+<div id="msg" role="status"></div>
+<dialog id="ds"><h3>대회 설정</h3><label for="nm">팀 이름 (한 줄에 한 팀, 17팀 또는 18팀)</label><textarea id="nm" spellcheck="false"></textarea>
+<label for="tm">시작 시각</label><input type="time" id="tm"><label for="b3">3라운드 방식</label><select id="b3"><option value="1">단판</option><option value="3">3판 2선승</option></select>
+<label for="bn">글로벌 밴 (한 줄에 한 브롤러)</label><textarea id="bn" style="height:110px"></textarea><label for="mp">대회 맵 (한 줄에 한 모드, 맵은 쉼표로)</label><textarea id="mp" style="height:200px"></textarea><label for="sp">단판 라운드에서 뽑을 모드 (쉼표로)</label><input id="sp" autocomplete="off"><label for="ru">경기 규칙 (한 줄에 하나)</label><textarea id="ru" style="height:200px"></textarea><p id="er" role="alert"></p><div class="bar"><button class="b p" id="sv">저장</button><button class="b" id="cx">닫기</button></div></dialog>
+<dialog id="dd" aria-labelledby="dh"><div class="stage"><h3 id="dh"></h3><div id="dn" class="big" aria-live="polite"></div><p id="dp"></p>
+<div class="bar"><button class="b p" id="d1">한 팀 뽑기</button><button class="b" id="da">전부 공개</button><button class="b p" id="dk">이 대진으로 확정</button><button class="b" id="dr">리롤</button><button class="b" id="dx">취소</button></div></div><div class="ms" id="dl"></div></dialog>
+<dialog id="od" aria-labelledby="oh"><div class="stage"><h3 id="oh"></h3><div id="on" class="big" aria-live="polite"></div><p id="op"></p>
+<div class="bar"><button class="b p" id="o1">모드 뽑기</button><button class="b p" id="ok">이 모드로 확정</button><button class="b" id="or">리롤</button><button class="b" id="ox">취소</button></div></div><div id="ol"></div></dialog>
+<dialog id="dm" aria-labelledby="mh"><h3 id="mh"></h3><p class="note" id="mt" style="margin:8px 0 0"></p><div id="ml"></div><p id="mi" class="note"></p><p id="mw" role="alert"></p>
+<div class="bar"><button class="b p" id="ms">저장</button><button class="b" id="mc">비우기</button><button class="b" id="mx">닫기</button></div></dialog>
+<dialog id="dc"><h3 id="cq"></h3><div class="bar"><button class="b p" id="cy">진행</button><button class="b" id="cn">취소</button></div></dialog>
+<script>
+// GitHub Pages용 저장소: 대진과 결과를 이 브라우저(localStorage)에 저장합니다
+{
+const K='brawl-bracket-v1',subs=[];
+const snap=()=>{const t=localStorage.getItem(K);return{exists:!!t,data:()=>JSON.parse(t),metadata:{fromCache:false}}};
+const ref={get:async()=>snap(),set:async v=>{localStorage.setItem(K,JSON.stringify(v));subs.forEach(f=>f(snap()))},
+  onSnapshot(f,err){subs.push(f);try{f(snap())}catch(e){err?.(e)}}};
+addEventListener('storage',e=>{if(e.key===K)subs.forEach(f=>f(snap()))});
+window.claude={use:async n=>n==='db'?{doc:()=>ref}:{canEdit:async()=>true}};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const R=['r1','r2','r3','dec','qf','sf','fin'],NAME={r1:'1라운드',r2:'2라운드',r3:'3라운드',dec:'순위결정전',qf:'8강',sf:'4강',fin:'결승'};
+const fresh=()=>({rev:0,names:Array.from({length:18},(_,i)=>i+1+'팀'),start:'',bo3:1,lot:[],rounds:{}});
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const bo=(s,r,i)=>r==='r3'?s.bo3:{r1:1,r2:1,dec:3,qf:3,sf:5}[r]||5;
+const need=(s,r,i)=>(bo(s,r,i)+1)/2;
+const win=(s,r,i)=>{const m=s.rounds[r][i],n=need(s,r,i);return Math.max(m.x,m.y)<n?null:m.x>m.y?m.a:m.b};
+const lose=(s,r,i)=>{const m=s.rounds[r][i];return win(s,r,i)===m.a?m.b:m.a};
+const done=(s,r)=>!!s.rounds[r]&&s.rounds[r].every((_,i)=>win(s,r,i)!==null);
+const cur=s=>R.filter(r=>s.rounds[r]).pop();
+function table(s){
+  const t=s.names.map((_,i)=>({i,w:0,l:0,o:[],lot:s.lot[i]||0}));
+  for(const r of ['r1','r2','r3'])(s.rounds[r]||[]).forEach((m,i)=>{const w=win(s,r,i);t[m.a].o.push(m.b);t[m.b].o.push(m.a);if(w!==null){t[w].w++;t[lose(s,r,i)].l++}});
+  t.forEach(e=>e.ow=e.o.reduce((n,j)=>n+t[j].w,0));
+  return t;
+}
+const rank=t=>[...t].sort((a,b)=>b.w-a.w||a.l-b.l||b.ow-a.ow||a.lot-b.lot);
+const mk=(a,b)=>({a,b,x:0,y:0});
+// With 17 teams, slot 17 is a bye: it loses twice, to two different teams, and is out
+const BYE=17,isBye=(s,m)=>!!s.bye&&(m.a===BYE||m.b===BYE);
+const fill=s=>{for(const r of ['r1','r2'])(s.rounds[r]||[]).forEach(m=>{if(isBye(s,m)){if(m.a===BYE){m.a=m.b;m.b=BYE}m.x=1;m.y=0}})};
+const pair=l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(mk(l[i],l[i+1]));return o};
+// Random pairing with the fewest rematches
+function draw(make,t){let best,bn=99;for(let k=0;k<400&&bn;k++){const p=make(),n=p.filter(m=>t[m.a].o.includes(m.b)).length;if(n<bn){bn=n;best=p}}return best}
+const perms=a=>a.length<2?[a]:a.flatMap((v,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[v,...p]));
+function advance(s){
+  const c=cur(s);
+  if(!c){s.lot=shuf(s.names.map((_,i)=>i));s.rounds.r1=pair(shuf(s.names.map((_,i)=>i)));fill(s);return}
+  if(!done(s,c)||c==='fin')return;
+  const t=table(s),ids=f=>t.filter(f).map(e=>e.i),W=i=>win(s,c,i);
+  if(c==='r1')s.rounds.r2=draw(()=>{const w=shuf(ids(e=>e.w)),l=shuf(ids(e=>e.l));if(s.bye&&l[8]===BYE)[l[0],l[8]]=[l[8],l[0]];return[...pair(w.slice(0,8)),mk(w[8],l[8]),...pair(l.slice(0,8))]},t);
+  fill(s);
+  if(c==='r2')s.rounds.r3=draw(()=>pair(shuf(ids(e=>e.w===1&&e.l===1))),t);
+  if(c==='r3'){const q=rank(t).filter(e=>e.w===2);s.rounds.dec=[mk(q[7].i,q[8].i)]}
+  if(c==='dec'){
+    const q=rank(t).filter(e=>e.w===2).slice(0,7).map(e=>e.i);q.push(W(0));
+    const top=q.slice(0,4);let best,bn=99;
+    for(const p of perms([q[7],q[6],q[5],q[4]])){const n=p.filter((v,i)=>t[v].o.includes(top[i])).length;if(n<bn){bn=n;best=p}}
+    s.rounds.qf=[0,3,1,2].map(i=>mk(top[i],best[i]));
+  }
+  if(c==='qf')s.rounds.sf=[mk(W(0),W(1)),mk(W(2),W(3))];
+  if(c==='sf')s.rounds.fin=[mk(lose(s,c,0),lose(s,c,1)),mk(W(0),W(1))];
+}
+const cut=(s,r)=>R.slice(R.indexOf(r)+1).forEach(k=>delete s.rounds[k]);
+
+const RND=['r1','r2','r3'],MAN=[...RND,'qf'];
+// Round open to typing in: the next one if the current is finished, else the current one
+const target=()=>{const c=cur(S),g=!c?'r1':done(S,c)?R[R.indexOf(c)+1]:c;return MAN.includes(g)?g:null};
+// Each round is its own view, linked by #name; with no name the page follows the current round
+const pick=()=>{const k=location.hash.slice(1);return[...R,'rank','result','rules','brawl','all'].includes(k)?k:null};
+let view=pick(),shown=null;
+const RULES=`출전: 3대3이며, 신청서에 적은 선수 3명이 신청한 계정으로 나옵니다.
+맵: 라운드 시작 직전에 추첨한 모드의 맵에서 합니다. 같은 라운드는 모두 같은 맵입니다.
+밴픽: 글로벌 밴을 뺀 나머지 브롤러로 경쟁전과 같은 방식으로 합니다.
+지각: 경기 시작 시각에서 5분 넘게 늦으면 몰수패입니다.
+튕김: 시작 30초 안에 튕기면 한 번만 재경기하고, 그 뒤에는 그대로 진행합니다.
+결과 제출: 이긴 팀이 결과 화면을 캡처해 운영진에게 보냅니다.
+부정행위: 대리 플레이, 계정 공유 등이 적발되면 실격입니다.
+판정: 운영진의 판정을 따릅니다.`;
+const BANS='선더 프로그\n레이\n루비';
+const MAPS=`녹아웃: 오픈 필드
+브롤 볼: 핀홀 필드
+젬 그랩: 암석 광산
+하이스트: 안전지대
+핫 존: 신장개업`;
+const SINGLE='녹아웃, 브롤 볼, 젬 그랩';
+const RK=[['1라운드','r1'],['2라운드','r2'],['3라운드','r3'],['순위결정전','dec'],['8강','qf'],['4강','sf'],['3·4위전','th'],['결승','fin']];
+const key=x=>x.replace(/[\s·.,]/g,'');
+const split=t=>lines(t).map(x=>{const i=x.indexOf(':');return[x.slice(0,Math.max(i,0)).trim(),x.slice(i+1).split(',').map(y=>y.trim()).filter(Boolean)]});
+const modeOf=(m,t)=>(split(t).find(([,l])=>l.some(x=>key(x)===key(m)))||[''])[0];
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const boK=(s,k)=>bo(s,k==='th'?'fin':k,1);
+// Maps drawn for a round, or [] while the draw is still to come
+function setMaps(k){
+  const l=(S.modes?.[k]||[]).slice(0,boK(S,k));
+  return l.length<boK(S,k)?[]:l.map(m=>[modeOf(m,S.maps||MAPS),m]);
+}
+const strip=k=>{const l=setMaps(k),b=edit?`<button class="b" data-mo="${k}">${l.length?'모드 다시 뽑기':'모드 추첨'}</button>`:'';
+  return (l.length?`<ol class="sm">${l.map(([o,m],i)=>`<li><span>${l.length>1?`${i+1}세트 `:''}${esc(o)}</span><b>${esc(m)}</b></li>`).join('')}</ol>`:'')+(l.length&&!b?'':`<div class="mo">${l.length?'':'<span class="wait">모드 추첨 전</span>'}${b}</div>`)};
+function brawlView(){
+  return `<div class="rh"><h3>브롤 규칙</h3><span>3대3</span></div>
+<h3 class="sub">글로벌 밴</h3><p class="lead">아래 브롤러는 모든 경기에서 어느 팀도 쓸 수 없습니다.</p><div class="ban">${lines(S.bans||BANS).map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+<h3 class="sub">라운드별 맵</h3><p class="lead">모드는 라운드 시작 직전에 추첨합니다. 단판 라운드는 ${esc(S.single||SINGLE)} 중에서 겹치지 않게 하나씩 뽑습니다. 3판 2선승은 3개, 5판 3선승은 5개를 뽑은 순서대로 하고, 승부가 나면 남은 맵은 하지 않습니다.</p><table class="rm"><tbody>${RK.map(([n,k])=>`<tr><td>${n}</td><td><ol>${setMaps(k).map(([o,m])=>`<li>${esc(m)} <i>${esc(o)}</i></li>`).join('')||'추첨 전'}</ol></td></tr>`).join('')}</tbody></table>
+<h3 class="sub">대회 맵</h3><p class="lead">2026 브롤스타즈 월드 파이널 대회 맵만 씁니다.</p><div class="maps">${lines(S.maps||MAPS).map(x=>{const i=x.indexOf(':'),l=x.slice(i+1).split(',').map(y=>y.trim()).filter(Boolean);return `<div>${i>0?`<h4>${esc(x.slice(0,i))}</h4>`:''}<ul>${l.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`}).join('')}</div>
+<h3 class="sub">경기 규칙</h3><ul class="rl">${lines(S.rules||RULES).map(x=>{const m=x.match(/^([^:]{1,12}):\s*(.+)$/);return `<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul>`;
+}
+// Final placing: teams knocked out at the same stage share a place
+function places(s){
+  const t=table(s),w=i=>win(s,'fin',i),l=i=>lose(s,'fin',i),o=[[1,w(1),'우승'],[2,l(1),'준우승'],[3,w(0),'3위'],[4,l(0),'4위']];
+  s.rounds.qf.forEach((_,i)=>o.push([5,lose(s,'qf',i),'8강']));o.push([9,lose(s,'dec',0),'순위결정전']);
+  const out=rank(t).filter(e=>e.l>1&&!(s.bye&&e.i===BYE)),a=out.filter(e=>e.w).length;
+  out.forEach(e=>o.push([e.w?10:10+a,e.i,`스위스 ${e.w}승 ${e.l}패`]));
+  return o.map(([p,i,x])=>{let W=0,L=0;for(const k of R)s.rounds[k].forEach((m,j)=>{if(isBye(s,m)||(m.a!==i&&m.b!==i))return;win(s,k,j)===i?W++:L++});return{p,i,x,W,L}});
+}
+const plc=(e,l)=>(l.filter(q=>q.p===e.p).length>1?'공동 ':'')+e.p+'위';
+function resultView(){
+  if(!done(S,'fin'))return '<div class="rh"><h3>최종 결과</h3></div><p class="note">결승과 3·4위전이 끝나면 전체 순위가 여기에 나옵니다.</p>';
+  const l=places(S),n=k=>esc(S.names[l[k].i]);
+  return `<div class="rh"><h3>최종 결과</h3></div><div class="pod"><div class="s"><b>2</b><span>${n(1)}</span></div><div class="g"><b>1</b><span>${n(0)}</span></div><div><b>3</b><span>${n(2)}</span></div></div>
+<table><thead><tr><th>순위</th><th>팀</th><th>최종 성적</th><th>경기 전적</th></tr></thead><tbody>${l.map(e=>`<tr><td>${plc(e,l)}</td><td>${esc(S.names[e.i])}</td><td>${e.x}</td><td>${e.W}승 ${e.L}패</td></tr>`).join('')}</tbody></table>
+<p class="note">${S.bye?'경기 전적에 부전승은 넣지 않았습니다. ':''}같은 단계에서 탈락한 팀은 공동 순위입니다.</p><button class="b" id="cp" style="border-color:currentColor">결과 글로 복사</button>`;
+}
+const DEC=`<ul class="rl"><li><b>왜 하나요?</b> 스위스가 끝나면 2승 팀이 항상 9팀입니다. 8강 자리는 8개라 한 팀을 줄여야 합니다.</li><li><b>누가 하나요?</b> 2승 1패 팀 중 순위가 가장 낮은 2팀입니다. 2승 0패 팀은 하지 않고 8강에 바로 갑니다.</li><li><b>순위는 어떻게 정하나요?</b> 상대했던 팀들의 스위스 승수를 더해 높은 팀이 위입니다. 같으면 1라운드 대진을 정할 때 함께 뽑아 둔 추첨 순서로 정합니다.</li><li><b>결과는?</b> 3판 2선승으로 이긴 팀이 8강 마지막 자리를 갖고, 진 팀은 9위로 끝납니다.</li></ul>`;
+const calc=l=>`<table><thead><tr><th>2승 1패 팀</th><th>상대 3팀의 승수</th><th>합계</th><th>결과</th></tr></thead><tbody>${l.map(([n,o,k,go,lot])=>`<tr><td>${esc(n)}</td><td>${o.map(([a,b])=>`${esc(a)} ${b}`).join(' + ')}</td><td><b>${k}</b></td><td class="${go?'go':''}">${go?(lot?'추첨으로 8강 직행':'8강 직행'):'<b>순위결정전</b>'}</td></tr>`).join('')}</tbody></table>`;
+const EX=`<h3 class="sub">계산 예시</h3>${calc([['가팀',[['마팀',2],['바팀',2],['사팀',1]],5,1,0],['나팀',[['가팀',2],['아팀',1],['부전승',0]],3,1,1],['다팀',[['자팀',2],['차팀',1],['부전승',0]],3,0,0],['라팀',[['카팀',2],['타팀',1],['파팀',0]],3,0,0]])}<p class="note">이해를 돕기 위한 예시입니다. 가팀은 합계가 가장 높아 직행합니다. 나·다·라팀은 3으로 같아 추첨으로 한 팀만 직행하고, 남은 두 팀이 순위결정전을 합니다.</p>`;
+// Who goes straight through and who plays the decider, with the numbers behind it
+function decView(){
+  let x='';
+  if(done(S,'r3')){
+    const t=table(S),q=rank(t).filter(e=>e.w===2),tie=q[6].l===q[7].l&&q[6].ow===q[7].ow;
+    x=`<h3 class="sub">2승 팀 순위</h3><table><thead><tr><th>순위</th><th>팀</th><th>전적</th><th>상대 승수</th><th>다음</th></tr></thead><tbody>${q.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(S.names[e.i])}</td><td>${e.w}승 ${e.l}패</td><td>${e.ow}</td><td class="${i<7?'go':''}">${i<7?'8강 직행':'<b>순위결정전</b>'}</td></tr>`).join('')}</tbody></table>${tie?'<p class="note">7위와 8위는 전적과 상대 승수가 같아 추첨 순서로 갈렸습니다.</p>':''}
+<h3 class="sub">2승 1패 팀 상대 승수 계산</h3>${calc(q.map((e,i)=>[e,i]).filter(([e])=>e.l).map(([e,i])=>[S.names[e.i],e.o.map(j=>[nm(j,S),t[j].w]),e.ow,i<7,e.ow===q[7].ow]))}`;
+  }
+  return x+`<h3 class="sub">순위결정전이란?</h3>${DEC}`+(x?'':EX);
+}
+function rulesView(){
+  const f=[['1라운드','r1'],['2라운드','r2'],['3라운드','r3'],['순위결정전','dec'],['8강','qf'],['4강','sf'],['3·4위전','fin'],['결승','fin']];
+  return `<div class="rh"><h3>스위스 방식</h3><span>2승이면 진출, 2패면 탈락</span></div>
+<div class="flow"><span>시작</span><span>1라운드 뒤</span><span>2라운드 뒤</span><span>3라운드 뒤</span>
+<i></i><div>1승</div><div class="w">2승<br>진출</div><div class="w">2승 1패<br>진출</div>
+<div>모든 팀</div><i></i><div>1승 1패</div><i></i>
+<i></i><div>1패</div><div class="o">2패<br>탈락</div><div class="o">1승 2패<br>탈락</div></div>
+<ul class="rl"><li>한 번 져도 탈락하지 않습니다. 모든 팀이 두 라운드 이상 참가합니다.</li><li>2라운드부터는 성적이 같은 팀끼리 붙습니다. 짝이 남는 1승 팀과 1패 팀은 서로 붙습니다.</li>
+${S.bye?'<li>17팀이라 1라운드와 2라운드에 한 팀씩 부전승이 있습니다. 부전승도 1승이며, 같은 팀이 두 번 받지 않습니다.</li>':''}
+<li>8강부터는 지면 탈락하고, 4강에서 진 두 팀은 3·4위전을 합니다.</li></ul>
+<h3 class="sub">순위결정전</h3>${DEC}${EX}
+<h3 class="sub">라운드별 판 수</h3><table><tbody>${f.map(([a,k])=>`<tr><td>${a}</td><td>${boT(bo(S,k,1))}</td></tr>`).join('')}</tbody></table>`;
+}
+const go=k=>{view=k;location.hash=k||'';render();scrollTo(0,0)};
+addEventListener('hashchange',()=>{const k=pick();if(k!==view){view=k;render();scrollTo(0,0)}});
+let S=fresh(),ref=null,edit=false,ready=false,undo=null,mt;
+const say=(m,keep)=>{$('msg').textContent=m;clearTimeout(mt);if(!keep)mt=setTimeout(()=>$('msg').textContent='',5000)};
+function when(r,i){
+  let m={r1:0,r2:15,r3:30,dec:45,qf:90,sf:115}[r]??(i?195:155);
+  if(R.indexOf(r)>2&&S.bo3===3)m+=10;
+  if(!S.start)return `시작 ${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} 후`;
+  const [h,n]=S.start.split(':').map(Number);m+=h*60+n;return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+}
+const boT=n=>n===1?'단판':`${n}판 ${(n+1)/2}선승`;
+function card(r,i,cap){
+  const m=S.rounds[r]?.[i];
+  if(!m)return `<div class="m"><button class="t e" disabled>미정</button><button class="t y e" disabled>미정</button>${cap?`<div class="f">${cap}</div>`:''}</div>`;
+  if(isBye(S,m))return `<div class="m"><button class="t x" disabled><span>${esc(S.names[m.a])}</span><b>승</b></button><button class="t y e" disabled>부전승</button>${cap?`<div class="f">${cap}</div>`:''}</div>`;
+  const w=win(S,r,i),b=(k,id,n)=>`<button class="t ${k}${w!==null&&w!==id?' l':''}" data-r="${r}" data-i="${i}" data-k="${k}" ${edit&&w===null?'':'disabled'} aria-label="${esc(S.names[id])} ${n}승${w===id?', 승리':''}"><span>${esc(S.names[id])}</span><b>${bo(S,r,i)===1?(w===null?'':w===id?'승':'패'):n}</b></button>`;
+  const cl=edit&&(m.x||m.y)?`<button data-c="${r}" data-i="${i}">결과 지우기</button>`:'';
+  return `<div class="m">${b('x',m.a,m.x)}${b('y',m.b,m.y)}${cap||cl?`<div class="f"><span>${cap||''}</span>${cl}</div>`:''}</div>`;
+}
+const head=(r,i)=>`<div class="rh"><h3>${NAME[r]}</h3><span>${when(r,i)}, ${boT(bo(S,r,i))}</span></div>`;
+function render(){
+  const c=cur(S),t=table(S),n2=S.rounds.r2;
+  const v=view||(done(S,'fin')?'result':c||'r1'),all=v==='all',rk=v==='rank',TH=`3·4위전`;
+  const sec=r=>{const st=all?'':strip(r);
+    const n=S.rounds[r]?.length||{r1:9,r2:9,r3:4,dec:1}[r];
+    if(!S.rounds[r]&&r!=='r1')return `<div>${head(r)}${st}<p class="note" style="margin:0">${{r2:'1승끼리, 1패끼리 붙고 남는 두 팀이 서로 붙습니다.',r3:'1승 1패 팀끼리 붙어 이긴 팀이 진출합니다. 4경기 또는 5경기입니다.',dec:'이긴 팀이 마지막 8강 자리를 가져갑니다.'}[r]}</p></div>`;
+    return `<div>${head(r)}${st}<div class="ms">${Array.from({length:n},(_,i)=>card(r,i,r==='r2'&&n2?(i<4?'1승끼리':i===4?'1승 대 1패':'1패끼리'):'')).join('')}</div></div>`};
+  $('sw').innerHTML=all?['r1','r2','r3','dec'].map(sec).join(''):'';
+  $('br').innerHTML=all?`<div>${head('qf')}<div class="ms">${[0,1,2,3].map(i=>card('qf',i)).join('')}</div></div><div>${head('sf')}<div class="ms">${[0,1].map(i=>card('sf',i)).join('')}</div></div><div>${head('fin',1)}<div class="ms">${card('fin',1,'결승')}${card('fin',0,`3·4위전, ${when('fin',0)}, ${boT(5)}`)}</div></div>`:'';
+  $('one').innerHTML=all||rk?'':v==='result'?resultView():v==='rules'?rulesView():v==='brawl'?brawlView():v==='fin'?`${head('fin',1)}${strip('fin')}<div class="ms">${card('fin',1)}</div><div class="rh"><h3>${TH}</h3><span>${when('fin',0)}, ${boT(bo(S,'fin',0))}</span></div>${strip('th')}<div class="ms">${card('fin',0)}</div>`:v==='qf'||v==='sf'?`${head(v)}${strip(v)}<div class="ms">${Array.from({length:v==='qf'?4:2},(_,i)=>card(v,i,v==='qf'?`${i+1}경기, 승자는 4강 ${i<2?1:2}경기로`:`${i+1}경기`)).join('')}</div>`:sec(v)+(v==='dec'?decView():'');
+  $('v1').hidden=$('v2').hidden=!all;$('v3').hidden=!all&&!rk;
+  $('nv').innerHTML=[...R,'rank','result','rules','brawl','all'].map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}${R.includes(k)&&!S.rounds[k]&&k!==v?' class="no"':''}>${NAME[k]||{rank:'순위',result:'최종 결과',rules:'대회 방식',brawl:'브롤 규칙',all:'전체'}[k]}</a>`).join('');
+  if(v!==shown){shown=v;const n=$('nv'),e=n.querySelector('[aria-current]');n.scrollLeft=e.offsetLeft-n.offsetLeft-(n.clientWidth-e.offsetWidth)/2}
+  const dl=done(S,'dec')?lose(S,'dec',0):-1,inD=(S.rounds.dec||[]).flatMap(m=>[m.a,m.b]);
+  $('tb').innerHTML=(c?rank(t):t).filter(e=>!S.bye||e.i!==BYE).map(e=>`<tr><td>${esc(S.names[e.i])}</td><td>${e.w}승 ${e.l}패</td><td>${e.ow}</td><td class="${e.l>1||e.i===dl?'out':e.w>1?'go':''}">${e.l>1||e.i===dl?'탈락':inD.includes(e.i)&&dl<0?'순위결정전':e.w>1?(S.rounds.dec?'8강':'2승'):c?'진행 중':'대기'}</td></tr>`).join('');
+  const f=S.rounds.fin&&win(S,'fin',1);
+  $('champ').innerHTML=(v==='fin'||all||rk)&&S.rounds.fin&&f!==null?`<div class="champ">우승 ${esc(S.names[f])}</div>`:'';
+  if(!ready)return;
+  const left=c?S.rounds[c].filter((_,i)=>win(S,c,i)===null).length:0,cn=c==='fin'?'결승·3·4위전':NAME[c];
+  $('st').textContent=!c?`${S.bye?17:18}팀, 1라운드 추첨 전입니다`:left?`${cn} 진행 중, ${left}경기 남음`:c==='fin'?'모든 경기가 끝났습니다':`${cn} 종료, 다음 대진 준비 중`;
+  $('ctl').hidden=!edit;
+  $('next').textContent=!c?'1라운드 추첨':c==='fin'?'대회 종료':`${NAME[R[R.indexOf(c)+1]]} 대진 만들기`;
+  $('next').disabled=!!c&&(c==='fin'||left>0);$('redraw').hidden=!c&&!Object.keys(S.modes||{}).length;$('roll').hidden=!RND.includes(c);{const g=target();$('man').hidden=!g;$('man').textContent=g?`${NAME[g]} 직접 입력`:''}
+  $('undo').disabled=!undo||undo.rev!==S.rev;
+}
+// Each edit is applied to the latest stored copy, one at a time
+let q=Promise.resolve();
+const change=(fn,isUndo)=>q=q.then(async()=>{
+  try{
+    const sn=await ref.get();
+    if(sn.metadata?.fromCache)throw 0;
+    const old=sn.exists?sn.data():fresh(),s=JSON.parse(JSON.stringify(old));
+    const out=fn(s);if(out===false){S=s;render();return false}
+    const n=isUndo?out:s;n.rev=old.rev+1;
+    await ref.set(n);undo=isUndo?null:{rev:n.rev,s:JSON.parse(JSON.stringify(old))};S=n;render();return true;
+  }catch(e){say('저장하지 못했습니다. 시크릿 모드라면 일반 창에서 열어 주세요.');return false}
+});
+let yes=null;const ask=(m,f)=>{$('cq').textContent=m;yes=f;$('dc').showModal()};
+$('cy').onclick=()=>{$('dc').close();yes?.()};$('cn').onclick=()=>$('dc').close();
+// Mode draw: one set at a time; any set can also be chosen by hand
+let O=null,osp=0;
+const one=k=>boK(S,k)===1;
+function cand(){
+  const all=split(S.maps||MAPS),mo=m=>modeOf(m,S.maps||MAPS),got=O.v.filter(Boolean);
+  let l=all;
+  if(one(O.k)){
+    const sp=(S.single||SINGLE).split(',').map(key),past=['r1','r2','r3'].filter(k=>k!==O.k&&one(k)).flatMap(k=>setMaps(k).map(e=>e[0]));
+    const base=all.filter(e=>sp.includes(key(e[0])));l=base.filter(e=>!past.includes(e[0]));if(!l.length)l=base.length?base:all;
+  }
+  const f=l.filter(e=>!got.some(m=>mo(m)===e[0]));
+  const x=(f.length?f:l).flatMap(e=>e[1]).filter(m=>!got.includes(m));
+  return x.length?x:all.flatMap(e=>e[1]);
+}
+const lab=m=>`${modeOf(m,S.maps||MAPS)}, ${m}`;
+function oShow(big){
+  const left=O.v.filter(x=>!x).length,n=O.v.length,i=O.v.indexOf('');
+  $('oh').textContent=`${RK.find(e=>e[1]===O.k)[0]} 모드 추첨`;$('on').textContent=big??(left?'어떤 모드일까요?':'추첨 완료');
+  $('op').textContent=left?`${n>1?`${i+1}세트를 뽑을 차례입니다. `:''}아래에서 직접 골라도 됩니다.`:'확정해야 대진표에 저장됩니다';
+  $('o1').hidden=!left;$('ok').hidden=!!left;$('or').hidden=left===n;
+  $('ol').innerHTML=O.v.map((m,j)=>`<label for="o_${j}">${n>1?`${j+1}세트`:'모드'}<select id="o_${j}" data-j="${j}"><option value="">추첨 전</option>${split(S.maps||MAPS).flatMap(e=>e[1]).map(x=>`<option${x===m?' selected':''} value="${esc(x)}">${esc(lab(x))}</option>`).join('')}</select></label>`).join('');
+}
+const ohalt=()=>{clearInterval(osp);osp=0;$('o1').disabled=false};
+function mode(k){ohalt();O={k,v:Array(boK(S,k)).fill(''),was:JSON.stringify(S.modes?.[k]||null)};oShow();$('od').showModal()}
+$('o1').onclick=()=>{
+  if(osp)return;const l=cand(),pick=l[Math.floor(Math.random()*l.length)],sh=split(S.maps||MAPS).map(e=>e[0]);let n=0;
+  const land=()=>{ohalt();O.v[O.v.indexOf('')]=pick;oShow(`${modeOf(pick,S.maps||MAPS)}: ${pick}`);const e=$('on');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return land();
+  $('o1').disabled=true;osp=setInterval(()=>{if(++n>18)land();else $('on').textContent=sh[n%sh.length]},70);
+};
+$('ol').addEventListener('change',e=>{ohalt();const j=+e.target.dataset.j,x=e.target.value,i=O.v.indexOf(x);if(x&&i>=0)O.v[i]='';O.v[j]=x;oShow();$('o_'+j).focus()});
+$('or').onclick=()=>{ohalt();O.v.fill('');oShow()};$('ox').onclick=()=>$('od').close();
+$('od').addEventListener('close',()=>{ohalt();O=null});
+$('ok').onclick=async()=>{
+  const {k,v,was}=O;$('ok').disabled=true;
+  const ok=await change(s=>{if(JSON.stringify(s.modes?.[k]||null)!==was){say('그사이 모드가 바뀌었습니다. 취소하고 다시 뽑아 주세요.');return false}s.modes={...(s.modes||{}),[k]:v}});
+  $('ok').disabled=false;if(ok)$('od').close();
+};
+// Manual entry, for pairings drawn offline
+let M=null;
+const sig=(s,g)=>JSON.stringify([s.names,!!s.bye,R.slice(0,R.indexOf(g)).map(k=>(s.rounds[k]||[]).map(m=>[m.a,m.b,m.x,m.y])),(s.rounds[g]||[]).map(m=>[m.a,m.b])]);
+function manual(g){
+  const s=JSON.parse(JSON.stringify(S));cut(s,g);delete s.rounds[g];
+  const t=table(s);advance(s);const all=s.rounds[g].flatMap(m=>[m.a,m.b]).sort((a,b)=>a-b);
+  const pool=all.map((_,j)=>g!=='r2'?all:all.filter(i=>t[i].w===(j<9?1:0)&&!(j===9&&i===BYE&&S.bye)));
+  M={g,pool,o:t.map(e=>e.o),v:S.rounds[g]?S.rounds[g].flatMap(m=>[m.a,m.b]):all.map(()=>-1),sig:sig(S,g)};
+  mOpen();
+}
+function mOpen(){
+  const {g,v}=M;$('mh').textContent=`${NAME[g]} 대진 직접 입력`;
+  $('mt').textContent={r1:'',r2:'성적이 같은 팀끼리 붙도록 칸마다 고를 수 있는 팀이 정해져 있습니다. ',r3:'1승 1패 팀만 고를 수 있습니다. ',qf:'1·2경기 승자끼리, 3·4경기 승자끼리 4강에서 만납니다. '}[g]+(S.rounds[g]?'대진이 바뀐 경기의 결과는 지워집니다.':'다른 칸에 있는 팀을 고르면 그 팀이 옮겨집니다.');
+  $('ml').innerHTML=Array.from({length:v.length/2},(_,i)=>`<fieldset class="mr"><legend>${i+1}경기${g==='r2'?(i<4?', 1승끼리':i===4?', 1승 대 1패':', 1패끼리'):''}</legend><select id="m${i*2}" data-j="${i*2}" aria-label="${i+1}경기 파랑 팀"></select><span>대</span><select id="m${i*2+1}" data-j="${i*2+1}" aria-label="${i+1}경기 빨강 팀"></select></fieldset>`).join('');
+  mDraw();if(!$('dm').open)$('dm').showModal();
+}
+function mDraw(){
+  const {v,pool,g,o}=M,all=[...new Set(pool.flat())];
+  document.querySelectorAll('#ml select').forEach(e=>{const j=+e.dataset.j;
+    e.innerHTML='<option value="-1">팀 선택</option>'+pool[j].map(i=>{const k=v.indexOf(i);return `<option value="${i}">${esc(nm(i,S))}${k>=0&&k!==j?` (${Math.floor(k/2)+1}경기)`:''}</option>`}).join('');e.value=v[j]});
+  const left=all.filter(i=>!v.includes(i));
+  $('mi').textContent=left.length?`남은 팀 ${left.length}: ${left.map(i=>nm(i,S)).join(', ')}`:'모든 자리가 찼습니다.';
+  const re=[];for(let i=0;i<v.length;i+=2)if(v[i]>=0&&v[i+1]>=0&&o[v[i]].includes(v[i+1]))re.push(i/2+1);
+  $('mw').textContent=re.length?`${re.join(', ')}경기는 이미 만난 팀끼리입니다. 그대로 저장할 수도 있습니다.`:'';
+  $('ms').disabled=left.length>0;
+}
+$('ml').addEventListener('change',e=>{const j=+e.target.dataset.j,n=+e.target.value,k=M.v.indexOf(n);if(n>=0&&k>=0)M.v[k]=-1;M.v[j]=n;mDraw()});
+$('man').onclick=()=>{const g=target();if(g)manual(g)};
+$('mc').onclick=()=>{M.v.fill(-1);mDraw()};$('mx').onclick=()=>$('dm').close();
+$('dm').addEventListener('close',()=>M=null);
+$('ms').onclick=async()=>{
+  const {g,v,sig:sg}=M;$('ms').disabled=true;let why='저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.';
+  const ok=await change(s=>{
+    if(sig(s,g)!==sg){why='그사이 대진표가 바뀌었습니다. 닫고 다시 열어 주세요.';return false}
+    const old=s.rounds[g]||[];cut(s,g);
+    s.rounds[g]=pair(v).map(m=>{const p=old.find(q=>q.a===m.a&&q.b===m.b),z=old.find(q=>q.a===m.b&&q.b===m.a);return p?{...m,x:p.x,y:p.y}:z?{...m,x:z.y,y:z.x}:m});
+    if(!s.lot.length)s.lot=shuf(s.names.map((_,i)=>i));fill(s);
+  });
+  $('ms').disabled=false;if(ok){$('dm').close();go(g)}else $('mw').textContent=why;
+};
+// Draw show: the whole round is drawn up front, revealed a team at a time, saved only on confirm
+let D=null,spin=0;
+const slots=()=>D.s.rounds[D.r].flatMap(m=>[m.a,m.b]);
+const nm=(i,s=D.s)=>s.bye&&i===BYE?'부전승':s.names[i];
+function show(name){
+  const l=slots(),n=D.n,end=n>=l.length,nx=Math.floor(n/2)+1;
+  $('dh').textContent=`${NAME[D.r]} 추첨`;$('dn').textContent=name??(end?'추첨 완료':'누가 나올까요?');
+  $('dp').textContent=end?'확정해야 대진표에 저장됩니다':`${nx}경기 ${n%2?'빨강':'파랑'} 자리, ${l.length-n}자리 남음`;
+  $('d1').hidden=$('da').hidden=end;$('dk').hidden=!end;$('dr').hidden=!n;
+  $('dl').innerHTML=D.s.rounds[D.r].map((m,i)=>{const c=(k,j)=>`<div class="t ${k}${n>j?'':' e'}" style="cursor:default"><span>${n>j?esc(nm(k==='x'?m.a:m.b)):'?'}</span></div>`;
+    return `<div class="m">${c('x',i*2)}${c('y',i*2+1)}<div class="f">${i+1}경기${D.r==='r2'?(i<4?', 1승끼리':i===4?', 1승 대 1패':', 1패끼리'):''}</div></div>`}).join('');
+}
+const halt=()=>{clearInterval(spin);spin=0;$('d1').disabled=false};
+function roll(r){
+  halt();const s=JSON.parse(JSON.stringify(S));
+  cut(s,r);delete s.rounds[r];advance(s);D={r,s,n:0,rev:S.rev};show();if(!$('dd').open)$('dd').showModal();
+}
+$('d1').onclick=()=>{
+  if(spin)return;const l=slots(),rest=l.slice(D.n);let k=0;
+  const land=()=>{halt();const i=l[D.n++];show(nm(i));const e=$('dn');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')};
+  if(rest.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return land();
+  $('d1').disabled=true;
+  spin=setInterval(()=>{if(++k>14)land();else $('dn').textContent=nm(rest[Math.floor(Math.random()*rest.length)])},65);
+};
+$('da').onclick=()=>{halt();D.n=slots().length;show()};
+$('dr').onclick=()=>roll(D.r);$('dx').onclick=()=>$('dd').close();
+$('dd').addEventListener('close',()=>{halt();D=null});
+$('dk').onclick=async()=>{
+  const d=D;$('dk').disabled=true;
+  const ok=await change(s=>{if(s.rev!==d.rev){say('그사이 대진표가 바뀌었습니다. 취소하고 다시 추첨해 주세요.');return false}s.rounds=d.s.rounds;s.lot=d.s.lot});
+  $('dk').disabled=false;if(ok){$('dd').close();go(d.r)}
+};
+$('roll').onclick=()=>{const c=cur(S),go=()=>roll(c);
+  S.rounds[c].some(m=>(m.x||m.y)&&!isBye(S,m))?ask(`${NAME[c]}에 입력한 결과가 있습니다. 새 대진을 확정하면 지워집니다. 리롤할까요?`,go):go()};
+$('next').onclick=()=>{const c=cur(S),nx=c?R[R.indexOf(c)+1]:'r1';if(RND.includes(nx))return roll(nx);change(s=>{if(cur(s)!==c)return false;advance(s)}).then(ok=>ok&&go(cur(S)))};
+$('undo').onclick=()=>{const u=undo;if(u)change(s=>s.rev===u.rev?u.s:false,true)};
+$('redraw').onclick=()=>ask('모든 대진, 결과, 뽑은 모드를 지울까요? 팀 이름과 규칙은 남습니다.',()=>change(s=>{s.rounds={};s.lot=[];s.modes={}}).then(ok=>ok&&go(null)));
+document.querySelector('main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.mo){const k=b.dataset.mo,rk=k==='th'?'fin':k,ms=S.rounds[rk]||[],l=k==='th'?ms.slice(0,1):k==='fin'?ms.slice(1):ms;
+    return setMaps(k).length&&l.some(m=>(m.x||m.y)&&!isBye(S,m))?ask('이미 결과가 입력된 경기가 있습니다. 모드를 다시 뽑을까요? 결과는 남습니다.',()=>mode(k)):mode(k)}
+  if(b.id==='cp'){const l=places(S);navigator.clipboard.writeText(['브롤 대회 최종 결과',...l.map(e=>`${plc(e,l)} ${S.names[e.i]}`)].join('\n')).then(()=>say('결과를 복사했습니다.'),()=>say('복사하지 못했습니다. 표를 직접 선택해 주세요.'));return}const i=+b.dataset.i;
+  if(b.dataset.k){const r=b.dataset.r,k=b.dataset.k,{a,b:z,x,y}=S.rounds[r][i];
+    change(s=>{const m=s.rounds[r]?.[i];if(!m||m.a!==a||m.b!==z||m.x!==x||m.y!==y||win(s,r,i)!==null){say('다른 운영자가 먼저 바꿨습니다. 최신 결과를 확인해 주세요.');return false}m[k]++}).then(ok=>ok&&r==='fin'&&done(S,'fin')&&go('result'))}
+  else if(b.dataset.c){const r=b.dataset.c,go=()=>change(s=>{const m=s.rounds[r]?.[i];if(!m)return false;m.x=m.y=0;cut(s,r)});
+    cur(S)===r?go():ask(`${NAME[r]} 이후의 대진과 결과가 모두 지워집니다. 진행할까요?`,go)}
+});
+const open=d=>{$('nm').value=d?.nm??S.names.slice(0,S.bye?17:18).join('\n');$('tm').value=d?.tm??S.start;$('b3').value=d?.b3??S.bo3;$('b3').disabled=!!S.rounds.r3;$('ru').value=d?.ru??(S.rules||RULES);$('bn').value=d?.bn??(S.bans||BANS);$('mp').value=d?.mp??(S.maps||MAPS);$('sp').value=d?.sp??(S.single||SINGLE);$('er').textContent='';$('ds').showModal()};
+$('set').onclick=()=>open();$('cx').onclick=()=>$('ds').close();
+$('sv').onclick=async()=>{
+  const l=$('nm').value.split('\n').map(v=>v.trim()).filter(Boolean),st=$('tm').value,b=+$('b3').value;
+  if(l.length!==17&&l.length!==18)return $('er').textContent=`지금 ${l.length}팀입니다. 17팀이나 18팀을 입력해 주세요.`;
+  const by=l.length===17;if(cur(S)&&by!==!!S.bye)return $('er').textContent='추첨한 뒤에는 팀 수를 바꿀 수 없습니다. 처음부터 다시를 누른 뒤 바꿔 주세요.';
+  if(new Set(l).size<l.length)return $('er').textContent='같은 팀 이름이 있습니다. 서로 다르게 적어 주세요.';
+  const mo=split($('mp').value||MAPS).map(e=>key(e[0])),bad=($('sp').value||SINGLE).split(',').map(x=>x.trim()).filter(x=>x&&!mo.includes(key(x)));
+  if(bad.length)return $('er').textContent=`대회 맵에 없는 모드입니다: ${bad.join(', ')}`;
+  if(await change(s=>{if(cur(s)&&by!==!!s.bye)return false;s.bye=by;s.names=by?[...l,'부전승']:l;s.start=st;for(const [k,i,d] of [['rules','ru',RULES],['bans','bn',BANS],['maps','mp',MAPS],['single','sp',SINGLE]]){const x=$(i).value.trim();s[k]=x===d?'':x}if(!s.rounds.r3)s.bo3=b}))$('ds').close();else $('er').textContent='저장하지 못했습니다. 다시 눌러 주세요.';
+};
+const hot=window.claude?.hot;let draft=null;
+hot?.snapshot?.(()=>D?{D}:O?{O}:M?{M}:$('ds').open?{nm:$('nm').value,tm:$('tm').value,ru:$('ru').value,bn:$('bn').value,mp:$('mp').value,sp:$('sp').value,b3:$('b3').value}:{});
+hot?.ready?.(d=>{if(d?.O){O=d.O;const w=()=>ready?(oShow(),$('od').showModal()):setTimeout(w,100);w();return}if(d?.M){M=d.M;const go=()=>ready?mOpen():setTimeout(go,100);go();return}if(d?.D){D=d.D;show();$('dd').showModal();return}if(d?.nm===undefined)return;if(ready&&edit)open(d);else draft=d});
+render();
+(async()=>{
+  const late=setTimeout(()=>{if(!ready)$('st').textContent='아직 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.'},10000);
+  const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  if(!db){clearTimeout(late);$('st').textContent='claude.ai에 로그인하면 대진과 결과가 보입니다';return}
+  edit=(await user?.canEdit())??false;ref=db.doc('tournament/main');
+  ref.onSnapshot(sn=>{
+    if(!sn.exists&&sn.metadata?.fromCache)return;
+    clearTimeout(late);const d=sn.exists?sn.data():fresh();
+    if(!ready||d.rev>=S.rev){S=d;ready=true;render()}
+    if(draft&&edit){open(draft);draft=null}
+  },()=>{clearTimeout(late);$('st').textContent='대진을 불러오지 못했습니다. 새로고침해 주세요.'});
+})();
+}
+</script></body></html>
