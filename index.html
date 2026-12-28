@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>브롤 대회 대진표</title>
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -126,8 +127,13 @@ header{border-bottom:8px solid;border-image:linear-gradient(90deg,var(--blue) 50
 // GitHub Pages용 저장소: 대진과 결과를 이 브라우저(localStorage)에 저장합니다
 {
 const K='brawl-bracket-v1',subs=[];
-const snap=()=>{const t=localStorage.getItem(K);return{exists:!!t,data:()=>JSON.parse(t),metadata:{fromCache:false}}};
-const ref={get:async()=>snap(),set:async v=>{localStorage.setItem(K,JSON.stringify(v));subs.forEach(f=>f(snap()))},
+// 참가팀 17팀. 18번째 자리는 부전승입니다
+const TEAMS=['쏭칠오이레디','야르야르','동티스트','세얼간이','오븐속라따뚜이','공부만잘하는게아니다','브롤19','영댁팸','치킨덮밥매니아','우지훈그는감히전설이라고할수있다','향긋한','겜멘성','한태현쪼꼬미','죽음을 각오한 재호','오합지졸','박지환이랑 중국여행','박지환이랑 일본여행','부전승'];
+window.TEAMS=TEAMS;
+// 예전 기본 이름(1팀, 2팀...)으로 저장된 기기는 추첨 전일 때 참가팀 이름으로 바꿉니다
+const fix=d=>{if(!Object.keys(d.rounds).length&&d.names.every((n,i)=>n===i+1+'팀')){d.names=[...TEAMS];d.bye=true}return d};
+const snap=()=>{const t=localStorage.getItem(K);return{exists:!!t,data:()=>fix(JSON.parse(t)),metadata:{fromCache:false}}};
+const ref={get:async()=>snap(),set:async v=>{localStorage.setItem(K,JSON.stringify(fix(v)));subs.forEach(f=>f(snap()))},
   onSnapshot(f,err){subs.push(f);try{f(snap())}catch(e){err?.(e)}}};
 addEventListener('storage',e=>{if(e.key===K)subs.forEach(f=>f(snap()))});
 window.claude={use:async n=>n==='db'?{doc:()=>ref}:{canEdit:async()=>true}};
@@ -137,7 +143,7 @@ window.claude={use:async n=>n==='db'?{doc:()=>ref}:{canEdit:async()=>true}};
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const R=['r1','r2','r3','dec','qf','sf','fin'],NAME={r1:'1라운드',r2:'2라운드',r3:'3라운드',dec:'순위결정전',qf:'8강',sf:'4강',fin:'결승'};
-const fresh=()=>({rev:0,names:Array.from({length:18},(_,i)=>i+1+'팀'),start:'',bo3:1,lot:[],rounds:{}});
+const fresh=()=>({rev:0,names:[...TEAMS],bye:true,start:'',bo3:1,lot:[],rounds:{}});
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bo=(s,r,i)=>r==='r3'?s.bo3:{r1:1,r2:1,dec:3,qf:3,sf:5}[r]||5;
 const need=(s,r,i)=>(bo(s,r,i)+1)/2;
@@ -429,7 +435,7 @@ $('d1').onclick=()=>{
 };
 $('da').onclick=()=>{halt();D.n=slots().length;show()};
 $('dr').onclick=()=>roll(D.r);$('dx').onclick=()=>$('dd').close();
-$('dd').addEventListener('close',()=>{halt();D=null});
+$('dd').addEventListener('close',()=>{if($('dd').open)return;halt();D=null});
 $('dk').onclick=async()=>{
   const d=D;$('dk').disabled=true;
   const ok=await change(s=>{if(s.rev!==d.rev){say('그사이 대진표가 바뀌었습니다. 취소하고 다시 추첨해 주세요.');return false}s.rounds=d.s.rounds;s.lot=d.s.lot});
