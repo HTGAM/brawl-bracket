@@ -110,7 +110,7 @@ header{border-bottom:8px solid;border-image:linear-gradient(90deg,var(--blue) 50
 <section id="v1"><h2>스위스: 2승 진출, 2패 탈락</h2><div class="sw" id="sw"></div></section>
 <section id="v2"><h2>본선</h2><div class="br" id="br"></div></section>
 <section id="v3"><h2>스위스 순위</h2><table><thead><tr><th>팀</th><th>전적</th><th>상대 승수</th><th>상태</th></tr></thead><tbody id="tb"></tbody></table>
-<p class="note">순위는 전적, 상대팀 승수 합, 추첨 순으로 정합니다. 2승 1패 팀 중 하위 2팀이 순위결정전을 치릅니다. 17팀이면 1라운드와 2라운드에 한 팀씩 부전승이 있고, 같은 팀이 두 번 받지 않습니다. 대진을 직접 입력하면 입력한 대로 진행합니다. 자동으로 만들 때 8강은 상위 4팀과 하위 4팀을 붙이고, 스위스에서 만난 팀끼리는 가능한 한 피합니다.</p></section>
+<p class="note">순위는 전적, 상대팀 승수 합 순으로 정합니다. 8강 마지막 자리에 걸린 팀은 순위결정전을 치르고, 3팀 이상이면 서로 한 번씩 붙습니다. 8강 진출은 추첨으로 정하지 않습니다. 17팀이면 1라운드와 2라운드에 한 팀씩 부전승이 있고, 같은 팀이 두 번 받지 않습니다. 대진을 직접 입력하면 입력한 대로 진행합니다. 자동으로 만들 때 8강은 상위 4팀과 하위 4팀을 붙이고, 스위스에서 만난 팀끼리는 가능한 한 피합니다.</p></section>
 </main>
 <div id="msg" role="status"></div>
 <dialog id="ds"><h3>대회 설정</h3><label for="nm">팀 이름 (한 줄에 한 팀, 17팀 또는 18팀)</label><textarea id="nm" spellcheck="false"></textarea>
@@ -145,7 +145,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const R=['r1','r2','r3','dec','qf','sf','fin'],NAME={r1:'1라운드',r2:'2라운드',r3:'3라운드',dec:'순위결정전',qf:'8강',sf:'4강',fin:'결승'};
 const fresh=()=>({rev:0,names:[...TEAMS],bye:true,start:'',bo3:1,lot:[],rounds:{}});
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const bo=(s,r,i)=>r==='r3'?s.bo3:{r1:1,r2:1,dec:3,qf:3,sf:5}[r]||5;
+const bo=(s,r,i)=>r==='r3'?s.bo3:{r1:1,r2:1,dec:s.rounds.dec?.length>1?1:3,qf:3,sf:5}[r]||5;
 const need=(s,r,i)=>(bo(s,r,i)+1)/2;
 const win=(s,r,i)=>{const m=s.rounds[r][i],n=need(s,r,i);return Math.max(m.x,m.y)<n?null:m.x>m.y?m.a:m.b};
 const lose=(s,r,i)=>{const m=s.rounds[r][i];return win(s,r,i)===m.a?m.b:m.a};
@@ -174,9 +174,9 @@ function advance(s){
   if(c==='r1')s.rounds.r2=draw(()=>{const w=shuf(ids(e=>e.w)),l=shuf(ids(e=>e.l));if(s.bye&&l[8]===BYE)[l[0],l[8]]=[l[8],l[0]];return[...pair(w.slice(0,8)),mk(w[8],l[8]),...pair(l.slice(0,8))]},t);
   fill(s);
   if(c==='r2')s.rounds.r3=draw(()=>pair(shuf(ids(e=>e.w===1&&e.l===1))),t);
-  if(c==='r3'){const q=rank(t).filter(e=>e.w===2);s.rounds.dec=[mk(q[7].i,q[8].i)]}
+  if(c==='r3'){const q=rank(t).filter(e=>e.w===2);s.rounds.dec=league(decTeams(q),0)}
   if(c==='dec'){
-    const q=rank(t).filter(e=>e.w===2).slice(0,7).map(e=>e.i);q.push(W(0));
+    const G=decIds(s),o=decide(s).out,q=rank(t).filter(e=>e.w===2&&!G.includes(e.i)).map(e=>e.i);q.push(...G.filter(i=>i!==o).sort((a,b)=>decWins(s,b)-decWins(s,a)));
     const top=q.slice(0,4);let best,bn=99;
     for(const p of perms([q[7],q[6],q[5],q[4]])){const n=p.filter((v,i)=>t[v].o.includes(top[i])).length;if(n<bn){bn=n;best=p}}
     s.rounds.qf=[0,3,1,2].map(i=>mk(top[i],best[i]));
@@ -184,6 +184,32 @@ function advance(s){
   if(c==='qf')s.rounds.sf=[mk(W(0),W(1)),mk(W(2),W(3))];
   if(c==='sf')s.rounds.fin=[mk(lose(s,c,0),lose(s,c,1)),mk(W(0),W(1))];
 }
+// 순위결정전: 8강 마지막 자리에 걸린 팀끼리 겨뤄 한 팀만 탈락한다. 3팀 이상이면 서로 한 번씩 붙는다
+const same=(a,b)=>a.w===b.w&&a.l===b.l&&a.ow===b.ow;
+const decTeams=q=>q.filter((e,i)=>i>7||same(e,q[7])).map(e=>e.i);
+const decIds=s=>[...new Set((s.rounds.dec||[]).flatMap(m=>[m.a,m.b]))];
+function league(ids,g){
+  const l=ids.length%2?[...ids,-1]:[...ids],n=l.length,o=[];
+  for(let k=0;k<n-1;k++){for(let i=0;i<n/2;i++)if(l[i]>=0&&l[n-1-i]>=0)o.push({...mk(l[i],l[n-1-i]),g,t:k+1});l.splice(1,0,l.pop())}
+  return o;
+}
+// 꼴찌를 찾는다: 승수, 그다음 동점 팀끼리의 맞대결. 그래도 같으면 need에 재경기할 팀이 담긴다
+function decide(s){
+  let T=decIds(s);
+  for(let g=0;;g++){
+    const ms=s.rounds.dec.map((m,i)=>({g:m.g||0,w:win(s,'dec',i),l:lose(s,'dec',i)})).filter(e=>e.g===g);
+    if(!ms.length)return{need:T,g};
+    if(ms.some(e=>e.w===null))return{};
+    for(;;){
+      const w=T.map(t=>ms.filter(e=>e.w===t&&T.includes(e.l)).length),lo=Math.min(...w),B=T.filter((_,k)=>w[k]===lo);
+      if(B.length===1)return{out:B[0]};
+      if(B.length===T.length)break;
+      T=B;
+    }
+  }
+}
+const settle=s=>{const d=s.rounds.dec?decide(s):{};if(d.need)s.rounds.dec.push(...league(d.need,d.g));return d.need?.length||0};
+const decWins=(s,t)=>s.rounds.dec.filter((m,i)=>!m.g&&win(s,'dec',i)===t).length;
 const cut=(s,r)=>R.slice(R.indexOf(r)+1).forEach(k=>delete s.rounds[k]);
 
 const RND=['r1','r2','r3'],MAN=[...RND,'qf'];
@@ -230,7 +256,7 @@ function brawlView(){
 // Final placing: teams knocked out at the same stage share a place
 function places(s){
   const t=table(s),w=i=>win(s,'fin',i),l=i=>lose(s,'fin',i),o=[[1,w(1),'우승'],[2,l(1),'준우승'],[3,w(0),'3위'],[4,l(0),'4위']];
-  s.rounds.qf.forEach((_,i)=>o.push([5,lose(s,'qf',i),'8강']));o.push([9,lose(s,'dec',0),'순위결정전']);
+  s.rounds.qf.forEach((_,i)=>o.push([5,lose(s,'qf',i),'8강']));o.push([9,decide(s).out,'순위결정전']);
   const out=rank(t).filter(e=>e.l>1&&!(s.bye&&e.i===BYE)),a=out.filter(e=>e.w).length;
   out.forEach(e=>o.push([e.w?10:10+a,e.i,`스위스 ${e.w}승 ${e.l}패`]));
   return o.map(([p,i,x])=>{let W=0,L=0;for(const k of R)s.rounds[k].forEach((m,j)=>{if(isBye(s,m)||(m.a!==i&&m.b!==i))return;win(s,k,j)===i?W++:L++});return{p,i,x,W,L}});
@@ -243,16 +269,16 @@ function resultView(){
 <table><thead><tr><th>순위</th><th>팀</th><th>최종 성적</th><th>경기 전적</th></tr></thead><tbody>${l.map(e=>`<tr><td>${plc(e,l)}</td><td>${esc(S.names[e.i])}</td><td>${e.x}</td><td>${e.W}승 ${e.L}패</td></tr>`).join('')}</tbody></table>
 <p class="note">${S.bye?'경기 전적에 부전승은 넣지 않았습니다. ':''}같은 단계에서 탈락한 팀은 공동 순위입니다.</p><button class="b" id="cp" style="border-color:currentColor">결과 글로 복사</button>`;
 }
-const DEC=`<ul class="rl"><li><b>왜 하나요?</b> 스위스가 끝나면 2승 팀이 항상 9팀입니다. 8강 자리는 8개라 한 팀을 줄여야 합니다.</li><li><b>누가 하나요?</b> 2승 1패 팀 중 순위가 가장 낮은 2팀입니다. 2승 0패 팀은 하지 않고 8강에 바로 갑니다.</li><li><b>순위는 어떻게 정하나요?</b> 상대했던 팀들의 스위스 승수를 더해 높은 팀이 위입니다. 같으면 1라운드 대진을 정할 때 함께 뽑아 둔 추첨 순서로 정합니다.</li><li><b>결과는?</b> 3판 2선승으로 이긴 팀이 8강 마지막 자리를 갖고, 진 팀은 9위로 끝납니다.</li></ul>`;
-const calc=l=>`<table><thead><tr><th>2승 1패 팀</th><th>상대 3팀의 승수</th><th>합계</th><th>결과</th></tr></thead><tbody>${l.map(([n,o,k,go,lot])=>`<tr><td>${esc(n)}</td><td>${o.map(([a,b])=>`${esc(a)} ${b}`).join(' + ')}</td><td><b>${k}</b></td><td class="${go?'go':''}">${go?(lot?'추첨으로 8강 직행':'8강 직행'):'<b>순위결정전</b>'}</td></tr>`).join('')}</tbody></table>`;
-const EX=`<h3 class="sub">계산 예시</h3>${calc([['가팀',[['마팀',2],['바팀',2],['사팀',1]],5,1,0],['나팀',[['가팀',2],['아팀',1],['부전승',0]],3,1,1],['다팀',[['자팀',2],['차팀',1],['부전승',0]],3,0,0],['라팀',[['카팀',2],['타팀',1],['파팀',0]],3,0,0]])}<p class="note">이해를 돕기 위한 예시입니다. 가팀은 합계가 가장 높아 직행합니다. 나·다·라팀은 3으로 같아 추첨으로 한 팀만 직행하고, 남은 두 팀이 순위결정전을 합니다.</p>`;
+const DEC=`<ul class="rl"><li><b>왜 하나요?</b> 스위스가 끝나면 2승 팀이 항상 9팀입니다. 8강 자리는 8개라 한 팀을 줄여야 합니다.</li><li><b>누가 하나요?</b> 2승 1패 팀 중 상대 승수가 낮아 8위와 9위에 걸린 팀입니다. 8위와 점수가 같은 팀은 모두 함께 합니다. 2승 0패 팀은 하지 않고 8강에 바로 갑니다.</li><li><b>상대 승수란?</b> 스위스에서 만난 팀들의 승수를 더한 값입니다. 높을수록 위입니다.</li><li><b>2팀이면</b> 3판 2선승으로 붙어 이긴 팀이 8강에 갑니다.</li><li><b>3팀 이상이면</b> 서로 한 번씩 단판으로 붙습니다. 승수가 가장 적은 한 팀만 탈락하고 나머지는 모두 8강에 갑니다.</li><li><b>꼴찌가 여러 팀이면</b> 그 팀끼리의 맞대결 결과로 정하고, 그래도 같으면 그 팀끼리 다시 한 번씩 붙습니다. 추첨으로 탈락시키지 않습니다.</li></ul>`;
+const calc=l=>`<table><thead><tr><th>2승 1패 팀</th><th>상대 3팀의 승수</th><th>합계</th><th>결과</th></tr></thead><tbody>${l.map(([n,o,k,go])=>`<tr><td>${esc(n)}</td><td>${o.map(([a,b])=>`${esc(a)} ${b}`).join(' + ')}</td><td><b>${k}</b></td><td class="${go?'go':''}">${go?'8강 직행':'<b>순위결정전</b>'}</td></tr>`).join('')}</tbody></table>`;
+const EX=`<h3 class="sub">계산 예시</h3>${calc([['가팀',[['마팀',2],['바팀',2],['사팀',1]],5,1,0],['나팀',[['가팀',2],['아팀',1],['부전승',0]],3,0],['다팀',[['자팀',2],['차팀',1],['부전승',0]],3,0,0],['라팀',[['카팀',2],['타팀',1],['파팀',0]],3,0,0]])}<p class="note">이해를 돕기 위한 예시입니다. 가팀은 합계가 가장 높아 직행합니다. 나·다·라팀은 3으로 같아 세 팀이 서로 한 번씩 붙고, 가장 많이 진 한 팀만 탈락합니다.</p>`;
 // Who goes straight through and who plays the decider, with the numbers behind it
 function decView(){
   let x='';
   if(done(S,'r3')){
-    const t=table(S),q=rank(t).filter(e=>e.w===2),tie=q[6].l===q[7].l&&q[6].ow===q[7].ow;
-    x=`<h3 class="sub">2승 팀 순위</h3><table><thead><tr><th>순위</th><th>팀</th><th>전적</th><th>상대 승수</th><th>다음</th></tr></thead><tbody>${q.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(S.names[e.i])}</td><td>${e.w}승 ${e.l}패</td><td>${e.ow}</td><td class="${i<7?'go':''}">${i<7?'8강 직행':'<b>순위결정전</b>'}</td></tr>`).join('')}</tbody></table>${tie?'<p class="note">7위와 8위는 전적과 상대 승수가 같아 추첨 순서로 갈렸습니다.</p>':''}
-<h3 class="sub">2승 1패 팀 상대 승수 계산</h3>${calc(q.map((e,i)=>[e,i]).filter(([e])=>e.l).map(([e,i])=>[S.names[e.i],e.o.map(j=>[nm(j,S),t[j].w]),e.ow,i<7,e.ow===q[7].ow]))}`;
+    const t=table(S),q=rank(t).filter(e=>e.w===2),G=decIds(S).length?decIds(S):decTeams(q),L=G.length>2&&S.rounds.dec,D=L?decide(S).out:-1;
+    x=(L?`<h3 class="sub">순위결정전 전적</h3><table><thead><tr><th>팀</th><th>전적</th><th>결과</th></tr></thead><tbody>${[...G].sort((a,b)=>(a===D)-(b===D)||decWins(S,b)-decWins(S,a)).map(i=>`<tr><td>${esc(S.names[i])}</td><td>${decWins(S,i)}승 ${S.rounds.dec.filter((m,j)=>!m.g&&win(S,'dec',j)!==null&&lose(S,'dec',j)===i).length}패</td><td class="${done(S,'dec')?(i===D?'out':'go'):''}">${done(S,'dec')?(i===D?'탈락':'8강 진출'):'진행 중'}</td></tr>`).join('')}</tbody></table>${S.rounds.dec.some(m=>m.g)?'<p class="note">꼴찌가 가려지지 않아 재경기로 정합니다. 위 전적에 재경기는 넣지 않았습니다.</p>':''}`:'')+`<h3 class="sub">2승 팀 순위</h3><table><thead><tr><th>순위</th><th>팀</th><th>전적</th><th>상대 승수</th><th>다음</th></tr></thead><tbody>${q.map((e,i)=>`<tr><td>${q.findIndex(x=>same(x,e))+1}</td><td>${esc(S.names[e.i])}</td><td>${e.w}승 ${e.l}패</td><td>${e.ow}</td><td class="${G.includes(e.i)?'':'go'}">${!G.includes(e.i)?'8강 직행':'<b>순위결정전</b>'}</td></tr>`).join('')}</tbody></table>
+<h3 class="sub">2승 1패 팀 상대 승수 계산</h3>${calc(q.map((e,i)=>[e,i]).filter(([e])=>e.l).map(([e,i])=>[S.names[e.i],e.o.map(j=>[nm(j,S),t[j].w]),e.ow,!G.includes(e.i)]))}`;
   }
   return x+`<h3 class="sub">순위결정전이란?</h3>${DEC}`+(x?'':EX);
 }
@@ -267,7 +293,7 @@ function rulesView(){
 ${S.bye?'<li>17팀이라 1라운드와 2라운드에 한 팀씩 부전승이 있습니다. 부전승도 1승이며, 같은 팀이 두 번 받지 않습니다.</li>':''}
 <li>8강부터는 지면 탈락하고, 4강에서 진 두 팀은 3·4위전을 합니다.</li></ul>
 <h3 class="sub">순위결정전</h3>${DEC}${EX}
-<h3 class="sub">라운드별 판 수</h3><table><tbody>${f.map(([a,k])=>`<tr><td>${a}</td><td>${boT(bo(S,k,1))}</td></tr>`).join('')}</tbody></table>`;
+<h3 class="sub">라운드별 판 수</h3><table><tbody>${f.map(([a,k])=>`<tr><td>${a}</td><td>${k==='dec'?'2팀이면 3판 2선승, 3팀 이상이면 서로 한 번씩 단판':boT(bo(S,k,1))}</td></tr>`).join('')}</tbody></table>`;
 }
 const go=k=>{view=k;location.hash=k||'';render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{const k=pick();if(k!==view){view=k;render();scrollTo(0,0)}});
@@ -283,7 +309,7 @@ const boT=n=>n===1?'단판':`${n}판 ${(n+1)/2}선승`;
 const strip2=(label,cap,btn)=>`<div class="f"><span><b>${label}</b>${(cap||'').replace(label,'').replace(/^, /,'')}</span>${btn||''}</div>`;
 const VS='<span class="vs" aria-hidden="true">VS</span>';
 function card(r,i,cap){
-  const label=r==='fin'?(i?'결승':'3·4위전'):r==='dec'?'순위결정전':`${i+1}경기`,cls=`m c${r==='fin'?(i?0:2):i%9}`;
+  const label=r==='fin'?(i?'결승':'3·4위전'):r==='dec'&&!(S.rounds.dec?.length>1)?'순위결정전':`${i+1}경기`,cls=`m c${r==='fin'?(i?0:2):i%9}`;
   const m=S.rounds[r]?.[i];
   if(!m)return `<div class="${cls}">${strip2(label,cap)}<button class="t x e" disabled>미정</button><button class="t y e" disabled>미정</button>${VS}</div>`;
   if(isBye(S,m))return `<div class="${cls}">${strip2(label,cap)}<button class="t x" disabled><span>${esc(S.names[m.a])}</span><b>승</b></button><button class="t y e" disabled>부전승</button></div>`;
@@ -291,21 +317,21 @@ function card(r,i,cap){
   const cl=edit&&(m.x||m.y)?`<button data-c="${r}" data-i="${i}">결과 지우기</button>`:'';
   return `<div class="${cls}">${strip2(label,cap,cl)}${b('x',m.a,m.x)}${b('y',m.b,m.y)}${VS}</div>`;
 }
-const head=(r,i)=>`<div class="rh"><h3>${NAME[r]}</h3><span>${when(r,i)}, ${boT(bo(S,r,i))}</span></div>`;
+const head=(r,i)=>`<div class="rh"><h3>${NAME[r]}</h3><span>${when(r,i)}, ${r==='dec'&&S.rounds.dec?.length>1?`${decIds(S).length}팀이 서로 한 번씩, `:''}${boT(bo(S,r,i))}</span></div>`;
 function render(){
   const c=cur(S),t=table(S),n2=S.rounds.r2;
   const v=view||(done(S,'fin')?'result':c||'r1'),all=v==='all',rk=v==='rank',TH=`3·4위전`;
   const sec=r=>{const st=all?'':strip(r);
     const n=S.rounds[r]?.length||{r1:9,r2:9,r3:4,dec:1}[r];
-    if(!S.rounds[r]&&r!=='r1')return `<div>${head(r)}${st}<p class="note" style="margin:0">${{r2:'1승끼리, 1패끼리 붙고 남는 두 팀이 서로 붙습니다.',r3:'1승 1패 팀끼리 붙어 이긴 팀이 진출합니다. 4경기 또는 5경기입니다.',dec:'이긴 팀이 마지막 8강 자리를 가져갑니다.'}[r]}</p></div>`;
-    return `<div>${head(r)}${st}<div class="ms">${Array.from({length:n},(_,i)=>card(r,i,r==='r2'&&n2?(i<4?'1승끼리':i===4?'1승 대 1패':'1패끼리'):'')).join('')}</div></div>`};
+    if(!S.rounds[r]&&r!=='r1')return `<div>${head(r)}${st}<p class="note" style="margin:0">${{r2:'1승끼리, 1패끼리 붙고 남는 두 팀이 서로 붙습니다.',r3:'1승 1패 팀끼리 붙어 이긴 팀이 진출합니다. 4경기 또는 5경기입니다.',dec:'8강 마지막 자리에 걸린 팀끼리 붙습니다. 2팀이면 3판 2선승, 3팀 이상이면 서로 한 번씩 붙습니다.'}[r]}</p></div>`;
+    return `<div>${head(r)}${st}<div class="ms">${Array.from({length:n},(_,i)=>card(r,i,r==='r2'&&n2?(i<4?'1승끼리':i===4?'1승 대 1패':'1패끼리'):r==='dec'&&n>1?`${S.rounds.dec[i].g?'재경기 ':''}${S.rounds.dec[i].t}번째 순서`:'')).join('')}</div></div>`};
   $('sw').innerHTML=all?['r1','r2','r3','dec'].map(sec).join(''):'';
   $('br').innerHTML=all?`<div>${head('qf')}<div class="ms">${[0,1,2,3].map(i=>card('qf',i)).join('')}</div></div><div>${head('sf')}<div class="ms">${[0,1].map(i=>card('sf',i)).join('')}</div></div><div>${head('fin',1)}<div class="ms">${card('fin',1,'결승')}${card('fin',0,`3·4위전, ${when('fin',0)}, ${boT(5)}`)}</div></div>`:'';
   $('one').innerHTML=all||rk?'':v==='result'?resultView():v==='rules'?rulesView():v==='brawl'?brawlView():v==='fin'?`${head('fin',1)}${strip('fin')}<div class="ms">${card('fin',1)}</div><div class="rh"><h3>${TH}</h3><span>${when('fin',0)}, ${boT(bo(S,'fin',0))}</span></div>${strip('th')}<div class="ms">${card('fin',0)}</div>`:v==='qf'||v==='sf'?`${head(v)}${strip(v)}<div class="ms">${Array.from({length:v==='qf'?4:2},(_,i)=>card(v,i,v==='qf'?`${i+1}경기, 승자는 4강 ${i<2?1:2}경기로`:`${i+1}경기`)).join('')}</div>`:sec(v)+(v==='dec'?decView():'');
   $('v1').hidden=$('v2').hidden=!all;$('v3').hidden=!all&&!rk;
   $('nv').innerHTML=[...R,'rank','result','rules','brawl','all'].map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}${R.includes(k)&&!S.rounds[k]&&k!==v?' class="no"':''}>${NAME[k]||{rank:'순위',result:'최종 결과',rules:'대회 방식',brawl:'브롤 규칙',all:'전체'}[k]}</a>`).join('');
   if(v!==shown){shown=v;const n=$('nv'),e=n.querySelector('[aria-current]');n.scrollLeft=e.offsetLeft-n.offsetLeft-(n.clientWidth-e.offsetWidth)/2}
-  const dl=done(S,'dec')?lose(S,'dec',0):-1,inD=(S.rounds.dec||[]).flatMap(m=>[m.a,m.b]);
+  const dl=done(S,'dec')?decide(S).out:-1,inD=(S.rounds.dec||[]).flatMap(m=>[m.a,m.b]);
   $('tb').innerHTML=(c?rank(t):t).filter(e=>!S.bye||e.i!==BYE).map(e=>`<tr><td>${esc(S.names[e.i])}</td><td>${e.w}승 ${e.l}패</td><td>${e.ow}</td><td class="${e.l>1||e.i===dl?'out':e.w>1?'go':''}">${e.l>1||e.i===dl?'탈락':inD.includes(e.i)&&dl<0?'순위결정전':e.w>1?(S.rounds.dec?'8강':'2승'):c?'진행 중':'대기'}</td></tr>`).join('');
   const f=S.rounds.fin&&win(S,'fin',1);
   $('champ').innerHTML=(v==='fin'||all||rk)&&S.rounds.fin&&f!==null?`<div class="champ">우승 ${esc(S.names[f])}</div>`:'';
@@ -451,10 +477,10 @@ document.querySelector('main').addEventListener('click',e=>{
   if(b.dataset.mo){const k=b.dataset.mo,rk=k==='th'?'fin':k,ms=S.rounds[rk]||[],l=k==='th'?ms.slice(0,1):k==='fin'?ms.slice(1):ms;
     return setMaps(k).length&&l.some(m=>(m.x||m.y)&&!isBye(S,m))?ask('이미 결과가 입력된 경기가 있습니다. 모드를 다시 뽑을까요? 결과는 남습니다.',()=>mode(k)):mode(k)}
   if(b.id==='cp'){const l=places(S);navigator.clipboard.writeText(['브롤 대회 최종 결과',...l.map(e=>`${plc(e,l)} ${S.names[e.i]}`)].join('\n')).then(()=>say('결과를 복사했습니다.'),()=>say('복사하지 못했습니다. 표를 직접 선택해 주세요.'));return}const i=+b.dataset.i;
-  if(b.dataset.k){const r=b.dataset.r,k=b.dataset.k,{a,b:z,x,y}=S.rounds[r][i];
-    change(s=>{const m=s.rounds[r]?.[i];if(!m||m.a!==a||m.b!==z||m.x!==x||m.y!==y||win(s,r,i)!==null){say('다른 운영자가 먼저 바꿨습니다. 최신 결과를 확인해 주세요.');return false}m[k]++}).then(ok=>ok&&r==='fin'&&done(S,'fin')&&go('result'))}
-  else if(b.dataset.c){const r=b.dataset.c,go=()=>change(s=>{const m=s.rounds[r]?.[i];if(!m)return false;m.x=m.y=0;cut(s,r)});
-    cur(S)===r?go():ask(`${NAME[r]} 이후의 대진과 결과가 모두 지워집니다. 진행할까요?`,go)}
+  if(b.dataset.k){const r=b.dataset.r,k=b.dataset.k,{a,b:z,x,y}=S.rounds[r][i];let re=0;
+    change(s=>{const m=s.rounds[r]?.[i];if(!m||m.a!==a||m.b!==z||m.x!==x||m.y!==y||win(s,r,i)!==null){say('다른 운영자가 먼저 바꿨습니다. 최신 결과를 확인해 주세요.');return false}m[k]++;if(r==='dec')re=settle(s)}).then(ok=>{if(ok&&re)say(`승패로 가려지지 않아 ${re}팀 재경기를 추가했습니다.`);return ok}).then(ok=>ok&&r==='fin'&&done(S,'fin')&&go('result'))}
+  else if(b.dataset.c){const r=b.dataset.c,go=()=>change(s=>{const m=s.rounds[r]?.[i];if(!m)return false;m.x=m.y=0;cut(s,r);if(r==='dec')s.rounds.dec=s.rounds.dec.filter(q=>(q.g||0)<=(m.g||0))}),later=r==='dec'&&S.rounds.dec.some(q=>(q.g||0)>(S.rounds.dec[i].g||0));
+    cur(S)===r&&!later?go():ask(later?'이 뒤에 만들어진 재경기와 이후 대진이 모두 지워집니다. 진행할까요?':`${NAME[r]} 이후의 대진과 결과가 모두 지워집니다. 진행할까요?`,go)}
 });
 const open=d=>{$('nm').value=d?.nm??S.names.slice(0,S.bye?17:18).join('\n');$('tm').value=d?.tm??S.start;$('b3').value=d?.b3??S.bo3;$('b3').disabled=!!S.rounds.r3;$('ru').value=d?.ru??(S.rules||RULES);$('bn').value=d?.bn??(S.bans||BANS);$('mp').value=d?.mp??(S.maps||MAPS);$('sp').value=d?.sp??(S.single||SINGLE);$('er').textContent='';$('ds').showModal()};
 $('set').onclick=()=>open();$('cx').onclick=()=>$('ds').close();
